@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agora Token Server API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 2rem;
+        }
+        
+        .section {
+            margin-bottom: 2rem;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.3rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .endpoint {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .endpoint code {
+            display: block;
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 0.75rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 0.5rem 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .method {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+        }
+        
+        .params {
+            margin: 1rem 0;
+        }
+        
+        .params ul {
+            list-style: none;
+            padding-left: 1rem;
+        }
+        
+        .params li {
+            padding: 0.5rem;
+            margin: 0.25rem 0;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .params strong {
+            color: #667eea;
+        }
+        
+        footer {
+            background: #2d2d2d;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+    <script>
+      window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Agora Token Server</h1>
+            <p>Generate secure tokens for Agora RTC and RTM services</p>
+        </header>
+        
+        <div class="content">
+            <div class="section">
+                <h2>Welcome</h2>
+                <p>This API server generates authentication tokens for Agora video/audio communication (RTC) and real-time messaging (RTM) services. All tokens are generated fresh with configurable expiration times.</p>
+            </div>
+            
+            <div class="section">
+                <h2>Available Endpoints</h2>
+                
+                <div class="endpoint">
+                    <h3><span class="method">GET</span> Health Check</h3>
+                    <code>/ping</code>
+                    <p><strong>Description:</strong> Simple health check endpoint to verify the server is running.</p>
+                    <p><strong>Response:</strong> <code>{ "message": "pong" }</code></p>
+                </div>
+                
+                <div class="endpoint">
+                    <h3><span class="method">GET</span> Generate RTC Token</h3>
+                    <code>/rtc/:channel/:role/:tokentype/:uid</code>
+                    <p><strong>Description:</strong> Generate an RTC token for video/audio communication.</p>
+                    <div class="params">
+                        <strong>Path Parameters:</strong>
+                        <ul>
+                            <li><strong>channel</strong> - Channel name</li>
+                            <li><strong>role</strong> - User role: <code>publisher</code> or <code>audience</code></li>
+                            <li><strong>tokentype</strong> - Token type: <code>uid</code> or <code>userAccount</code></li>
+                            <li><strong>uid</strong> - User ID</li>
+                        </ul>
+                        <strong>Query Parameters:</strong>
+                        <ul>
+                            <li><strong>expiry</strong> (optional) - Token expiration time in seconds (default: 3600)</li>
+                        </ul>
+                    </div>
+                    <p><strong>Example:</strong></p>
+                    <code>GET /rtc/testChannel/publisher/uid/12345?expiry=7200</code>
+                </div>
+                
+                <div class="endpoint">
+                    <h3><span class="method">GET</span> Generate RTM Token</h3>
+                    <code>/rtm/:uid</code>
+                    <p><strong>Description:</strong> Generate an RTM token for real-time messaging.</p>
+                    <div class="params">
+                        <strong>Path Parameters:</strong>
+                        <ul>
+                            <li><strong>uid</strong> - User ID</li>
+                        </ul>
+                        <strong>Query Parameters:</strong>
+                        <ul>
+                            <li><strong>expiry</strong> (optional) - Token expiration time in seconds (default: 3600)</li>
+                        </ul>
+                    </div>
+                    <p><strong>Example:</strong></p>
+                    <code>GET /rtm/user123?expiry=7200</code>
+                </div>
+                
+                <div class="endpoint">
+                    <h3><span class="method">GET</span> Generate RTE Token (Combined)</h3>
+                    <code>/rte/:channel/:role/:tokentype/:uid</code>
+                    <p><strong>Description:</strong> Generate both RTC and RTM tokens in a single request.</p>
+                    <div class="params">
+                        <strong>Path Parameters:</strong>
+                        <ul>
+                            <li><strong>channel</strong> - Channel name</li>
+                            <li><strong>role</strong> - User role: <code>publisher</code> or <code>audience</code></li>
+                            <li><strong>tokentype</strong> - Token type: <code>uid</code> or <code>userAccount</code></li>
+                            <li><strong>uid</strong> - User ID</li>
+                        </ul>
+                        <strong>Query Parameters:</strong>
+                        <ul>
+                            <li><strong>expiry</strong> (optional) - Token expiration time in seconds (default: 3600)</li>
+                        </ul>
+                    </div>
+                    <p><strong>Example:</strong></p>
+                    <code>GET /rte/testChannel/publisher/uid/12345?expiry=7200</code>
+                    <p><strong>Response:</strong> Returns both <code>rtcToken</code> and <code>rtmToken</code></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Setup</h2>
+                <p>To use this server, you need to configure the following environment variables:</p>
+                <div class="params">
+                    <ul>
+                        <li><strong>APP_ID</strong> - Your Agora App ID</li>
+                        <li><strong>APP_CERTIFICATE</strong> - Your Agora App Certificate</li>
+                        <li><strong>PORT</strong> (optional) - Server port (default: 8080)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Getting Started</h2>
+                <p>1. Create a <code>.env</code> file based on <code>.env.example</code></p>
+                <p>2. Add your Agora credentials to the <code>.env</code> file</p>
+                <p>3. Install dependencies: <code>npm install</code></p>
+                <p>4. Start the server: <code>npm start</code></p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Built with Express.js | <a href="https://github.com/benhadinerafia-droid/Agora-Node-TokenServer" target="_blank">View on GitHub</a></p>
+            <p>Powered by <a href="https://www.agora.io/" target="_blank">Agora</a></p>
+        </footer>
+    </div>
+</body>
+</html>
