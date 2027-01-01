@@ -2,12 +2,12 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 const {
   RtcTokenBuilder,
   RtcRole,
   RtmTokenBuilder,
-  RtmRole,
-} = require('agora-access-token');
+} = require('agora-token');
 
 // Load environment variables from .env file
 dotenv.config();
@@ -117,8 +117,6 @@ const generateRTMToken = (req, resp) => {
   if (!uid || uid === '') {
     return resp.status(400).json({ error: 'uid is required' });
   }
-  // get role
-  let role = RtmRole.Rtm_User;
   // get the expire time
   let expireTime = req.query.expiry;
   if (!expireTime || expireTime === '') {
@@ -126,17 +124,13 @@ const generateRTMToken = (req, resp) => {
   } else {
     expireTime = parseInt(expireTime, 10);
   }
-  // calculate privilege expire time
-  const currentTime = Math.floor(Date.now() / 1000);
-  const privilegeExpireTime = currentTime + expireTime;
   // build the token
-  console.log(APP_ID, APP_CERTIFICATE, uid, role, privilegeExpireTime);
+  console.log(APP_ID, APP_CERTIFICATE, uid, expireTime);
   const token = RtmTokenBuilder.buildToken(
     APP_ID,
     APP_CERTIFICATE,
     uid,
-    role,
-    privilegeExpireTime
+    expireTime
   );
   // return the token
   return resp.json({ rtmToken: token });
@@ -195,8 +189,7 @@ const generateRTEToken = (req, resp) => {
     APP_ID,
     APP_CERTIFICATE,
     uid,
-    role,
-    privilegeExpireTime
+    expireTime
   );
   // return the token
   return resp.json({ rtcToken: rtcToken, rtmToken: rtmToken });
@@ -205,16 +198,21 @@ const generateRTEToken = (req, resp) => {
 // Configure CORS and routes
 app.options('*', cors());
 
+// Serve static files from the public directory
+app.use(express.static(path.join(__dirname, 'public')));
+
 // Define API endpoints
 app.get('/ping', nocache, ping);
 app.get('/rtc/:channel/:role/:tokentype/:uid', nocache, generateRTCToken); // Endpoint for RTC token generation
 app.get('/rtm/:uid/', nocache, generateRTMToken); // Endpoint for RTM token generation
 app.get('/rte/:channel/:role/:tokentype/:uid', nocache, generateRTEToken); // Endpoint for both RTC and RTM token generation
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`Listening on port: ${PORT}`);
-});
+// Start the server only if this file is run directly (not imported for testing)
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Listening on port: ${PORT}`);
+  });
+}
 
 // Export the app for testing
 module.exports = app;

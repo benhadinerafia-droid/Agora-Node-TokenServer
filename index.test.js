@@ -4,8 +4,7 @@ const {
   RtcTokenBuilder,
   RtcRole,
   RtmTokenBuilder,
-  RtmRole,
-} = require('agora-access-token');
+} = require('agora-token');
 
 // Mock environment variables
 process.env.APP_ID = 'test-app-id';
